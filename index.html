@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Champagne i danske webshops: pris × kvalitet</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<style>
+:root{
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--color-fg:#1f1e1c;--color-fg-muted:#6b6862;--color-panel:#faf9f6;--color-border-line:#e4e1da;
+--cds-font-size-title:30px;--cds-font-size-heading:21px;--cds-font-size-body:16px;--cds-font-size-caption:13px;
+--cds-font-weight-medium:600;--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:36px;
+--cds-radius:8px;--cds-pad-md:12px;--cds-pad-lg:16px;
+--cds-surface-popover:#fff;--cds-border:#dcd8d0;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+--cds-text-secondary:#6b6862;--cds-chart-axis:#c9c5bc;--cds-chart-grid:#efece6;--cds-chart-reference:#9c978d;--cds-chart-muted:#9a948a;
+}
+@media (prefers-color-scheme:dark){:root{
+--color-fg:#ecebe8;--color-fg-muted:#a6a39c;--color-panel:#23221f;--color-border-line:#3a3834;
+--cds-surface-popover:#2b2a27;--cds-border:#45433e;--cds-text-secondary:#a6a39c;--cds-chart-axis:#55524c;--cds-chart-grid:#2f2e2a;--cds-chart-reference:#7d796f;--cds-chart-muted:#8a857b;}
+body{background:#1a1917}}
+body{margin:0;padding:32px 20px 64px;background:#fff}
+.wrap{max-width:1100px;margin:0 auto}
+.dash-select{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 8px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-panel);color:var(--color-fg)}
+.dash-skeleton{color:transparent;background:var(--color-border-line);border-radius:4px}
+.cx{font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.cx h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-sm)}
+.cx h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-xl) 0 var(--cds-gap-xs)}
+.cx h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)}
+.cx-lede{font-size:var(--cds-font-size-body);max-width:66ch;margin:0 0 var(--cds-gap-lg);line-height:1.6}
+.cx-sub,.cx-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-sm);max-width:72ch;line-height:1.5}
+.cx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.cx-tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.cx-tile-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cx-val{font-family:var(--font-anthropic-serif);font-weight:400;font-size:32px;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
+.cx-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin:var(--cds-gap-sm) 0}
+.cx-stil{margin-top:var(--cds-gap-lg);padding:var(--cds-pad-md);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.cx-stil .cx-note{margin:0}
+.cx-tog{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:var(--cds-font-size-caption);padding:4px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.cx-tog.is-off{opacity:.45}
+.cx-chk{display:inline-flex;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cx-lbl{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
+.cx-sw{width:10px;height:10px;display:inline-block}
+.cx-sw-c{border-radius:50%}
+.cx-sw-t{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.cx-chartbox{position:relative;min-height:340px}
+.cx-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.45;z-index:2}
+.cx-tip .t{font-weight:var(--cds-font-weight-medium);color:var(--color-fg)}
+.cx-tip .m{color:var(--cds-text-secondary)}
+.cx-axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.cx-axis path,.cx-axis line{stroke:var(--cds-chart-axis)}
+.cx-qlab text{fill:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cx-msg{fill:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cx-scroll{overflow-x:auto}
+.cx-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.cx-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);border-bottom:1px solid var(--color-border-line);padding:6px 8px;white-space:nowrap}
+.cx-table td{border-bottom:1px solid var(--color-border-line);padding:6px 8px;vertical-align:top}
+.cx-table .num{text-align:right;white-space:nowrap}
+.cx details{margin-top:var(--cds-gap-lg)}
+.cx summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.cx-list{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.55;max-width:75ch;padding-left:1.2em}
+</style>
+<script>
+// Minimal runtime: loads vine.json + producenter.json, runs calcs and draws.
+window.dash=(function(){
+  const calcs={},draws={},made=new Map(),data={};
+  return {
+    colors:['#c4572e','#2f6fb3'],
+    calc(name,o){calcs[name]=o;},
+    data(name){return name in data?{status:'ok',data:data[name]}:{status:'loading'};},
+    draw(name,def){
+      if(def){draws[name]=def;return;}
+      const d=draws[name];if(!d)return;
+      document.querySelectorAll('[data-draw="'+name+'"]').forEach((el)=>{
+        if(typeof d==='function'){d(el);return;}
+        if(!made.has(el))made.set(el,d.mount(el));
+        d.update(el,made.get(el));
+      });
+    },
+    _load(raw){
+      Object.assign(data,raw);
+      let left=Object.keys(calcs);
+      while(left.length){
+        const ready=left.filter((n)=>calcs[n].inputs.every((i)=>i in data));
+        if(!ready.length)break;
+        ready.forEach((n)=>{data[n]=calcs[n].fn(...calcs[n].inputs.map((i)=>data[i]));});
+        left=left.filter((n)=>!ready.includes(n));
+      }
+      Object.keys(draws).forEach((n)=>this.draw(n));
+    }
+  };
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+<div class='cx' lang='da'>
+<h1 id='titel'>Champagne i danske webshops: pris × kvalitet</h1>
+<p class='cx-lede' id='lede'>Af <span class='dash-skeleton' data-draw='val' data-source='noegletal' data-field='vine_i_alt' data-row='0'>—</span> champagner i 75 cl fra <span class='dash-skeleton' data-draw='val' data-source='noegletal' data-field='webshops' data-row='0'>—</span> webshops har <span class='dash-skeleton' data-draw='val' data-source='noegletal' data-field='med_point' data-row='0'>—</span> pointtal. Den billigste med mindst 95 point fra internationale kritikere er <b class='dash-skeleton' data-draw='val' data-source='topkoeb' data-field='vin' data-row='0'>—</b> til <span class='dash-skeleton' data-draw='val' data-fmt='kr' data-source='topkoeb' data-field='pris_6' data-row='0'>—</span> kr hos <span class='dash-skeleton' data-draw='val' data-source='topkoeb' data-field='butik' data-row='0'>—</span>.</p>
+<div class='cx-tiles' id='noegletal'>
+<div class='cx-tile'><div class='cx-tile-l'>Vine i 75 cl</div><div class='cx-val dash-skeleton' data-draw='val' data-source='noegletal' data-field='vine_i_alt' data-row='0'>—</div></div>
+<div class='cx-tile'><div class='cx-tile-l'>Med pointtal</div><div class='cx-val dash-skeleton' data-draw='val' data-source='noegletal' data-field='med_point' data-row='0'>—</div></div>
+<div class='cx-tile'><div class='cx-tile-l'>Grower-vine</div><div class='cx-val dash-skeleton' data-draw='val' data-source='noegletal' data-field='grower_vine' data-row='0'>—</div></div>
+<div class='cx-tile'><div class='cx-tile-l'>Solgt i flere webshops</div><div class='cx-val dash-skeleton' data-draw='val' data-source='noegletal' data-field='flere_butikker' data-row='0'>—</div></div>
+</div>
+<div class='cx-controls cx-stil' id='filtre'>
+<label class='cx-lbl' for='cx-stil'>Stil</label>
+<select class='dash-select' id='cx-stil' aria-label='Stil (druesammensætning)'><option value=''>Alle stilarter</option><option value='Blanc de Blancs'>Blanc de Blancs (kun hvide druer)</option><option value='Blanc de Noirs'>Blanc de Noirs (kun blå druer)</option><option value='Rosé'>Rosé</option><option value='Blend og andet'>Blend og andet</option></select>
+<label class='cx-lbl' for='cx-butik'>Webshop</label>
+<select class='dash-select' id='cx-butik' aria-label='Webshop'><option value=''>Alle webshops</option><option value='Philipson'>Philipson Wine</option><option value='Kjær &amp; Sommerfeldt'>Kjær &amp; Sommerfeldt</option><option value='Supervin'>Supervin</option><option value='Laudrup'>Laudrup Vin</option><option value='Vinoble'>Vinoble</option><option value='Bichel'>Bichel</option><option value='Holte Vinlager'>Holte Vinlager</option></select>
+<label class='cx-lbl' for='cx-pris'>Prisleje</label>
+<select class='dash-select' id='cx-pris' aria-label='Prisleje pr. flaske'><option value=''>Alle priser</option><option value='0-200'>0–200 kr</option><option value='200-500'>200–500 kr</option><option value='500-1000'>500–1.000 kr</option><option value='1000-'>Over 1.000 kr</option></select>
+<span class='cx-note'>Filtrerer matrixen og vinlisterne. Vælger du en webshop, vises matrixen med dens priser. Prisleje zoomer matrixen ind på intervallet, og de stiplede medianlinjer regnes da kun for vinene i intervallet.</span>
+</div>
+<h2 id='matrix-h'>Pris × kvalitet</h2>
+<p class='cx-sub'>Hver markør er én vin. Findes vinen i flere webshops, bruges den laveste pris. De stiplede linjer er medianpris og medianscore for alle vine med point, så de bedste køb ligger øverst til venstre. Peg på en markør for detaljer.</p>
+<div class='cx-controls' id='matrix-filtre'>
+<button type='button' class='cx-tog' data-cat='Grower' aria-pressed='true'><span class='cx-sw cx-sw-c' data-sw='Grower'></span>Grower</button>
+<button type='button' class='cx-tog' data-cat='Grower-familie / kooperativ' aria-pressed='true'><span class='cx-sw cx-sw-t' data-sw='Grower-familie / kooperativ'></span>Grower-familie / kooperativ</button>
+<button type='button' class='cx-tog' data-cat='Hus / négociant' aria-pressed='true'><span class='cx-sw' data-sw='Hus / négociant'></span>Hus / négociant</button>
+<label class='cx-chk'><input type='checkbox' id='cx-intl'> Kun internationale kritikere</label>
+</div>
+<p class='cx-note'>Udfyldt markør: mindst én international kritiker. Hul markør: kun danske medier, konkurrencer eller mindre kendte anmeldere, som typisk giver højere point.</p>
+<div id='matrix'><div class='cx-chartbox' data-draw='matrix'></div></div>
+<p class='cx-note'>Vandret: pris pr. flaske, mængdepris hvor webshoppen tilbyder det (kr, logaritmisk skala). Lodret: gennemsnitlig anmelderscore.</p>
+<h2 id='vaerdi-h'>Mest point for pengene</h2>
+<p class='cx-sub'>Kun vine med point fra internationale kritikere. Merpoint er, hvor mange point en vin ligger over det, vine til samme pris typisk får.</p>
+<div class='cx-scroll'><table class='cx-table' id='topvaerdi'><thead><tr><th>Vin</th><th>Kategori</th><th>Stil</th><th class='num'>Laveste pris (kr)</th><th>Billigst hos</th><th class='num'>Score</th><th class='num'>Merpoint</th></tr></thead><tbody data-draw='topvaerdi'></tbody></table></div>
+<p class='cx-note' id='topvaerdi-tom' hidden>Ingen vine med internationale kritikere i det valgte udsnit.</p>
+<h3 id='grower-vaerdi-h'>Bedste grower-køb</h3>
+<div class='cx-scroll'><table class='cx-table' id='topgrower'><thead><tr><th>Vin</th><th>Kategori</th><th>Stil</th><th class='num'>Laveste pris (kr)</th><th>Billigst hos</th><th class='num'>Score</th><th class='num'>Merpoint</th></tr></thead><tbody data-draw='topgrower'></tbody></table></div>
+<p class='cx-note' id='topgrower-tom' hidden>Ingen grower-vine med internationale kritikere i det valgte udsnit.</p>
+<details id='alle'><summary>Alle vine i 75 cl</summary>
+<div class='cx-scroll'><table class='cx-table'><thead><tr><th>Vin</th><th>Producent</th><th>Kategori</th><th>Stil</th><th class='num'>Laveste pris (kr)</th><th>Billigst hos</th><th>Priser i webshops</th><th class='num'>Score</th><th>Kilde</th></tr></thead><tbody data-draw='alle'></tbody></table></div>
+</details>
+<details id='metode'><summary>Metode og forbehold</summary>
+<ul class='cx-list'>
+<li>Data er hentet 18. november 2026, og priserne er opdateret 30. november 2026 (Black Friday-weekenden), fra Philipson Wine, Kjær &amp; Sommerfeldt, Supervin, Laudrup Vin, Vinoble, Bichel og Holte Vinlager. Skjold Burne sælger ikke længere online til private, og Vinspecialisten har ingen samlet webshop. To af Bichels champagner kunne ikke læses og mangler.</li>
+<li>Magnummer, halvflasker, gaveæsker, bundter og store formater er taget ud. Samme vin i flere webshops er samlet til én række ud fra producent, cuvée og årgang. Enkelte matches kan være forkerte, og nogle ens vine kan stå hver for sig, fordi butikkerne navngiver dem forskelligt.</li>
+<li>Pris er den laveste stykpris på tværs af webshops, inklusive mængderabat hvor den tilbydes (fx ved køb af 3 eller 6), afrundet til hele kroner. Enkeltflasker kan koste mere, og priserne ændrer sig.</li>
+<li>Score er gennemsnittet af de pointtal, webshoppene viser ved vinen, samlet på tværs af butikker. For Philipson er hele anmeldelseslisten fra produktsiden med, ikke kun de tre, der vises i oversigten. For 68 vine uden point i webshoppene er pointtal fundet på nettet, mest fra Gault&amp;Millau (markeret "fundet på nettet" i anmeldelserne). Gault&amp;Millau giver typisk lavere point end fx Suckling. Har vinen point fra internationale kritikere, bruges kun dem. Ellers bruges danske medier, konkurrencer og mindre kendte anmeldere, som typisk giver højere point. Stjerner og testvinder-titler er ikke regnet med. Holte Vinlager, Vinoble, Laudrup og Bichel viser ingen pointtal, så deres vine er kun med i matrixen, hvis en anden webshop har point for dem.</li>
+<li>Vine uden pointtal er ikke med i matrixen, men står i listen over alle vine.</li>
+<li>Merpoint er afstanden til en ret linje gennem score mod logaritmen af prisen for vinene med internationale kritikere. Linjen bygger på alle vine, også når der er filtreret.</li>
+<li>Stil: Rosé tæller som rosé uanset druer. Blanc de Blancs er kun hvide druer, Blanc de Noirs kun blå druer (Pinot Noir og Meunier). Alt andet er blend. Stilen bygger på vinens navn og webshoppens beskrivelse, og for de nye webshops mest på navnet, så en hvid champagne af kun én drue kan stå som blend, hvis det ikke fremgår af navnet.</li>
+<li>Producentklassifikationen bygger på producenters og forhandleres egne oplysninger. Kun producenter, der er klassificeret som grower eller kooperativ, er markeret sådan; resten står som hus, også mindre producenter hvis status ikke er afklaret. Solgt hos flere webshops tæller én gang.</li>
+</ul>
+</details>
+<h2 id='growers-h'>Hvem er growers?</h2>
+<p class='cx-sub'>Grower-champagne (récoltant-manipulant, RM) laves af vinbonden selv af egne druer. Tabellen viser de producenter, der er growers, ligger tæt på, eller ligner growers uden at være det.</p>
+<div class='cx-scroll'><table class='cx-table' id='producenter'><thead><tr><th>Producent</th><th>Kategori</th><th class='num'>Vine</th><th class='num'>Fra (kr)</th><th class='num'>Til (kr)</th><th>Hvorfor</th></tr></thead><tbody data-draw='producenter'></tbody></table></div>
+</div>
+</div>
+<script>
+window.CX={on:{'Grower':true,'Grower-familie / kooperativ':true,'Hus / négociant':true},intl:false,stil:'',butik:'',col:{'Grower':dash.colors[0],'Grower-familie / kooperativ':dash.colors[1],'Hus / négociant':'var(--cds-chart-muted)'},open:[]};
+const cxNb=String.fromCharCode(160);
+window.cxFmt={kr:(n)=>n==null?'':Math.round(+n).toLocaleString('da-DK').split('.').join(cxNb),sc:(n)=>n==null?'':(Number.isInteger(+n)?String(+n):(+n).toFixed(1).replace('.',',')),sg:(n)=>n==null?'':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1).replace('.',',')};
+window.cxOffers=(r)=>(r.butikker||'').split(' · ').map((s)=>{const i=s.lastIndexOf(':');return {shop:s.slice(0,i),pris:+s.slice(i+1).replace(/[^0-9]/g,'')};}).filter((o)=>o.shop);
+window.cxStilOk=(r)=>!CX.stil||r.stil===CX.stil;
+window.cxButikOk=(r)=>!CX.butik||cxOffers(r).some((o)=>o.shop===CX.butik);
+window.cxPrisOk=(r)=>{if(!CX.pmin&&!CX.pmax)return true;const p=CX.butik?cxPris(r):+r.pris_6;return p!=null&&p>=(CX.pmin||0)&&(!CX.pmax||p<CX.pmax);};
+window.cxPris=(r)=>{if(!CX.butik)return +r.pris_6;const o=cxOffers(r).find((x)=>x.shop===CX.butik);return o?o.pris:null;};
+dash.calc('noegletal',{inputs:['vine'],fn:(vine)=>{const rated=vine.filter((v)=>v.score!=null);const median=(a)=>{const s=[...a].sort((p,q)=>p-q),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null;};const shops=new Set();vine.forEach((v)=>(v.butikker||'').split(' · ').forEach((s)=>{const i=s.lastIndexOf(':');if(i>0)shops.add(s.slice(0,i));}));return [{vine_i_alt:vine.length,webshops:shops.size,med_point:rated.length,grower_vine:vine.filter((v)=>v.kategori==='Grower').length,flere_butikker:vine.filter((v)=>+v.antal_butikker>1).length,median_pris:median(rated.map((v)=>+v.pris_6)),median_score:median(rated.map((v)=>+v.score))}];}});
+dash.calc('topkoeb',{inputs:['vine'],fn:(vine)=>{const c=vine.filter((v)=>v.kildetype==='International'&&+v.score>=95).sort((p,q)=>p.pris_6-q.pris_6||q.score-p.score);return c.length?[{vin:c[0].vin,pris_6:c[0].pris_6,butik:c[0].butik,score:c[0].score}]:[];}});
+dash.calc('bedste_koeb',{inputs:['vine'],fn:(vine)=>{const r=vine.filter((v)=>v.kildetype==='International'&&v.score!=null);const xs=r.map((v)=>Math.log(+v.pris_6)),ys=r.map((v)=>+v.score);const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)*(x-mx);});const slope=sxy/sxx,icpt=my-slope*mx;return r.map((v)=>({vin:v.vin,producent:v.producent,kategori:v.kategori,stil:v.stil,pris_6:v.pris_6,butik:v.butik,butikker:v.butikker,score:v.score,merpoint:Math.round((+v.score-(icpt+slope*Math.log(+v.pris_6)))*10)/10})).sort((p,q)=>q.merpoint-p.merpoint);}});
+dash.calc('producent_tal',{inputs:['vine','producenter'],fn:(vine,producenter)=>producenter.map((p)=>{const v=vine.filter((w)=>w.producent===p.producent).map((w)=>+w.pris_6);return {producent:p.producent,kategori:p.kategori,note:p.note,antal_vine:v.length,laveste_pris:v.length?Math.min(...v):null,hoejeste_pris:v.length?Math.max(...v):null};})});
+dash.draw('val',(el)=>{const d=dash.data(el.getAttribute('data-source'));if(d.status==='loading')return;el.classList.remove('dash-skeleton');const row=d.status==='ok'&&Array.isArray(d.data)?d.data[+(el.getAttribute('data-row')||0)]:null;const f=el.getAttribute('data-field');if(!row||row[f]==null){el.textContent='—';return;}const fm=el.getAttribute('data-fmt');el.textContent=fm==='kr'?cxFmt.kr(row[f]):fm==='sc'?cxFmt.sc(row[f]):String(row[f]);});
+document.querySelectorAll('[data-sw]').forEach((s)=>{s.style.background=CX.col[s.getAttribute('data-sw')]||'';});
+document.querySelectorAll('.cx-tog').forEach((b)=>b.addEventListener('click',()=>{const c=b.getAttribute('data-cat');CX.on[c]=!CX.on[c];b.setAttribute('aria-pressed',String(CX.on[c]));b.classList.toggle('is-off',!CX.on[c]);dash.draw('matrix');}));
+document.querySelectorAll('#cx-intl').forEach((i)=>i.addEventListener('change',()=>{CX.intl=i.checked;dash.draw('matrix');}));
+const cxRedraw=()=>['matrix','topvaerdi','topgrower','alle'].forEach((n)=>dash.draw(n));
+document.querySelectorAll('#cx-stil').forEach((s)=>s.addEventListener('change',()=>{CX.stil=s.value;cxRedraw();}));
+document.querySelectorAll('#cx-butik').forEach((s)=>s.addEventListener('change',()=>{CX.butik=s.value;cxRedraw();}));
+document.querySelectorAll('#cx-pris').forEach((s)=>s.addEventListener('change',()=>{const a=s.value.split('-');CX.pmin=+a[0]||0;CX.pmax=+a[1]||0;cxRedraw();}));
+window.addEventListener('resize',()=>dash.draw('matrix'));
+const cxRows=(tb,rows,cols)=>{d3.select(tb).selectAll('tr').data(rows).join('tr').each(function(r){d3.select(this).selectAll('td').data(cols).join('td').attr('class',(c)=>c.n?'num':null).text((c)=>c.f?c.f(r[c.k]):(r[c.k]==null?'':String(r[c.k])));});};
+const cxEmpty=(id,isEmpty)=>{document.querySelectorAll('#'+id).forEach((p)=>{p.hidden=!isEmpty;});};
+const cxValueCols=[{k:'vin'},{k:'kategori'},{k:'stil'},{k:'pris_6',n:1,f:cxFmt.kr},{k:'butik'},{k:'score',n:1,f:cxFmt.sc},{k:'merpoint',n:1,f:cxFmt.sg}];
+dash.draw('producenter',(tb)=>{const d=dash.data('producent_tal');if(d.status!=='ok'){tb.replaceChildren();return;}cxRows(tb,d.data,[{k:'producent'},{k:'kategori'},{k:'antal_vine',n:1},{k:'laveste_pris',n:1,f:cxFmt.kr},{k:'hoejeste_pris',n:1,f:cxFmt.kr},{k:'note'}]);});
+dash.draw('topvaerdi',(tb)=>{const d=dash.data('bedste_koeb');if(d.status!=='ok'){tb.replaceChildren();return;}const rows=d.data.filter((r)=>cxStilOk(r)&&cxButikOk(r)&&cxPrisOk(r)).slice(0,10);cxRows(tb,rows,cxValueCols);cxEmpty('topvaerdi-tom',rows.length===0);});
+dash.draw('topgrower',(tb)=>{const d=dash.data('bedste_koeb');if(d.status!=='ok'){tb.replaceChildren();return;}const rows=d.data.filter((r)=>r.kategori==='Grower'&&cxStilOk(r)&&cxButikOk(r)&&cxPrisOk(r)).slice(0,8);cxRows(tb,rows,cxValueCols);cxEmpty('topgrower-tom',rows.length===0);});
+dash.draw('alle',(tb)=>{const d=dash.data('vine');if(d.status!=='ok'){tb.replaceChildren();return;}cxRows(tb,d.data.filter((r)=>cxStilOk(r)&&cxButikOk(r)&&cxPrisOk(r)).sort((p,q)=>p.pris_6-q.pris_6),[{k:'vin'},{k:'producent'},{k:'kategori'},{k:'stil'},{k:'pris_6',n:1,f:cxFmt.kr},{k:'butik'},{k:'butikker'},{k:'score',n:1,f:cxFmt.sc},{k:'kildetype'}]);});
+dash.draw('matrix',{mount(el){el.replaceChildren();const svg=d3.select(el).append('svg').attr('role','img').attr('aria-label','Spredningsdiagram over pris pr. flaske (logaritmisk) mod gennemsnitlig anmelderscore for champagner i danske webshops, farvet efter producenttype').style('display','block');const tip=d3.select(el).append('div').attr('class','cx-tip').style('opacity',0);return {svg,tip};},update(el,made){const svg=made.svg,tip=made.tip;const v=dash.data('vine'),s=dash.data('noegletal');svg.selectAll('*').remove();tip.style('opacity',0);if(v.status!=='ok')return;const W=Math.max(280,el.clientWidth||600),narrow=W<520,H=narrow?340:480;const m={t:10,r:26,b:28,l:30};svg.attr('width','100%').attr('height',H).attr('viewBox','0 0 '+W+' '+H);const rows=v.data.filter((d)=>d.score!=null&&CX.on[d.kategori]&&(!CX.intl||d.kildetype==='International')&&cxStilOk(d)&&cxButikOk(d)&&cxPrisOk(d)).map((d)=>Object.assign({},d,{px:cxPris(d)})).filter((d)=>d.px>0);const y=d3.scaleLinear().domain([88,100]).range([H-m.b,m.t]);const yt=narrow?[88,90,92,94,96,98,100]:d3.range(88,101);const gGrid=svg.append('g');const ya=svg.append('g').attr('class','cx-axis').call(d3.axisLeft(y).tickValues(yt).tickSize(0).tickPadding(6));ya.select('.domain').remove();const tw=d3.max(ya.selectAll('text').nodes(),(n)=>n.getComputedTextLength())||18;m.l=Math.ceil(tw)+12;ya.attr('transform','translate('+m.l+',0)');const xd=[CX.pmin?Math.max(100,CX.pmin*0.92):140,CX.pmax?CX.pmax*1.08:30000];const x=d3.scaleLog().domain(xd).range([m.l,W-m.r]);gGrid.selectAll('line').data(yt).join('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',(d)=>y(d)).attr('y2',(d)=>y(d)).style('stroke','var(--cds-chart-grid)');const tv0=narrow?[250,1000,5000,25000]:[150,250,500,1000,2000,5000,10000,25000];const tv1=[150,200,250,300,350,400,500,600,700,850,1000,1250,1500,2000,3000,5000,10000,25000].filter((t)=>t>=xd[0]&&t<=xd[1]);const tv=(CX.pmin||CX.pmax)?(narrow?tv1.filter((t,i)=>i%2===0):tv1):tv0;svg.append('g').attr('class','cx-axis').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).tickValues(tv).tickFormat((d)=>cxFmt.kr(d)).tickSizeOuter(0));const md=(a)=>{const q=[...a].sort((p,r)=>p-r),k=q.length>>1;return q.length?(q.length%2?q[k]:(q[k-1]+q[k])/2):null;};const st=(CX.pmin||CX.pmax)?(rows.length?{median_pris:md(rows.map((d)=>d.px)),median_score:md(rows.map((d)=>+d.score))}:null):(s.status==='ok'?s.data[0]:null);if(st&&st.median_pris&&st.median_score){const px=x(st.median_pris),py=y(st.median_score);const ref=svg.append('g').style('stroke','var(--cds-chart-reference)').style('stroke-dasharray','4 4');ref.append('line').attr('x1',px).attr('x2',px).attr('y1',m.t).attr('y2',H-m.b);ref.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',py).attr('y2',py);const lab=svg.append('g').attr('class','cx-qlab');[['Bedste køb',m.l+6,m.t+12,'start'],['Premium',W-m.r-2,m.t+12,'end'],['Billige basis',m.l+6,H-m.b-6,'start'],['Dyrt for pengene',W-m.r-2,H-m.b-6,'end']].forEach((q)=>lab.append('text').attr('x',q[1]).attr('y',q[2]).attr('text-anchor',q[3]).text(q[0]));}const sym={'Grower':d3.symbolCircle,'Grower-familie / kooperativ':d3.symbolTriangle,'Hus / négociant':d3.symbolSquare};const sz={'Grower':70,'Grower-familie / kooperativ':70,'Hus / négociant':40};const order=['Hus / négociant','Grower-familie / kooperativ','Grower'];const pr=[...rows].sort((p,q)=>order.indexOf(p.kategori)-order.indexOf(q.kategori));const pts=svg.append('g').selectAll('path').data(pr).join('path').attr('d',(d)=>d3.symbol(sym[d.kategori],sz[d.kategori])()).attr('transform',(d)=>'translate('+x(d.px)+','+y(Math.max(88,+d.score))+')').style('stroke',(d)=>CX.col[d.kategori]).style('stroke-width',1.5).style('fill',(d)=>d.kildetype==='International'?CX.col[d.kategori]:'transparent').style('fill-opacity',(d)=>d.kildetype==='International'?0.85:1).style('pointer-events','all').style('cursor','pointer');const show=(ev,d)=>{tip.selectAll('*').remove();tip.append('div').attr('class','t').text(d.vin);tip.append('div').attr('class','m').text(d.kategori+' · '+(d.stil||'')+' · '+d.producent);tip.append('div').text((CX.butik?'Pris hos '+CX.butik+': ':'Laveste pris: ')+cxFmt.kr(d.px)+' kr'+(CX.butik?'':' hos '+d.butik));if(+d.antal_butikker>1)tip.append('div').attr('class','m').text(d.butikker);tip.append('div').text('Score: '+cxFmt.sc(d.score)+(d.kildetype==='International'?' (internationale kritikere)':' (kun dansk/andre)'));if(d.anmeldelser)tip.append('div').attr('class','m').text(d.anmeldelser);const p=d3.pointer(ev,el);tip.style('max-width',Math.min(280,W-16)+'px').style('opacity',1);const bw=tip.node().offsetWidth,bh=tip.node().offsetHeight;let lx=p[0]+12;if(lx+bw>W)lx=p[0]-bw-12;if(lx<0)lx=4;let ly=p[1]-bh-10;if(ly<0)ly=p[1]+14;tip.style('left',lx+'px').style('top',ly+'px');};pts.on('pointerenter',show).on('pointermove',show).on('pointerdown',show).on('pointerleave',()=>tip.style('opacity',0));}});
+Promise.all([fetch('vine.json').then((r)=>r.json()),fetch('producenter.json').then((r)=>r.json())]).then(([vine,producenter])=>dash._load({vine,producenter}));
+</script>
+</body>
+</html>

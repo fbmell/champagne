@@ -7,6 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <style>
 :root{
+--page-bg:#fff;
 --font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 --font-anthropic-serif:Georgia,"Times New Roman",serif;
 --color-fg:#1f1e1c;--color-fg-muted:#6b6862;--color-panel:#faf9f6;--color-border-line:#e4e1da;
@@ -18,9 +19,10 @@
 }
 @media (prefers-color-scheme:dark){:root{
 --color-fg:#ecebe8;--color-fg-muted:#a6a39c;--color-panel:#23221f;--color-border-line:#3a3834;
---cds-surface-popover:#2b2a27;--cds-border:#45433e;--cds-text-secondary:#a6a39c;--cds-chart-axis:#55524c;--cds-chart-grid:#2f2e2a;--cds-chart-reference:#7d796f;--cds-chart-muted:#8a857b;}
-body{background:#1a1917}}
-body{margin:0;padding:32px 20px 64px;background:#fff}
+--cds-surface-popover:#2b2a27;--cds-border:#45433e;--cds-text-secondary:#a6a39c;--cds-chart-axis:#55524c;--cds-chart-grid:#2f2e2a;--cds-chart-reference:#7d796f;--cds-chart-muted:#8a857b;--page-bg:#1a1917;}}
+body{margin:0;padding:32px 20px 64px;background:var(--page-bg)}
+.cx-f{display:inline-flex;flex-direction:column;gap:4px;min-width:170px}
+@media (max-width:600px){.cx-f{flex:1 1 100%}.cx-f .dash-select{width:100%;font-size:15px;padding:6px 8px}}
 .wrap{max-width:1100px;margin:0 auto}
 .dash-select{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 8px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-panel);color:var(--color-fg)}
 .dash-skeleton{color:transparent;background:var(--color-border-line);border-radius:4px}
@@ -105,12 +107,12 @@ window.dash=(function(){
 <div class='cx-tile'><div class='cx-tile-l'>Solgt i flere webshops</div><div class='cx-val dash-skeleton' data-draw='val' data-source='noegletal' data-field='flere_butikker' data-row='0'>—</div></div>
 </div>
 <div class='cx-controls cx-stil' id='filtre'>
-<label class='cx-lbl' for='cx-stil'>Stil</label>
-<select class='dash-select' id='cx-stil' aria-label='Stil (druesammensætning)'><option value=''>Alle stilarter</option><option value='Blanc de Blancs'>Blanc de Blancs (kun hvide druer)</option><option value='Blanc de Noirs'>Blanc de Noirs (kun blå druer)</option><option value='Rosé'>Rosé</option><option value='Blend og andet'>Blend og andet</option></select>
-<label class='cx-lbl' for='cx-butik'>Webshop</label>
-<select class='dash-select' id='cx-butik' aria-label='Webshop'><option value=''>Alle webshops</option><option value='Philipson'>Philipson Wine</option><option value='Kjær &amp; Sommerfeldt'>Kjær &amp; Sommerfeldt</option><option value='Supervin'>Supervin</option><option value='Laudrup'>Laudrup Vin</option><option value='Vinoble'>Vinoble</option><option value='Bichel'>Bichel</option><option value='Holte Vinlager'>Holte Vinlager</option><option value='Vininvestoren (medlem)'>Vininvestoren (medlemspris)</option></select>
-<label class='cx-lbl' for='cx-pris'>Prisleje</label>
-<select class='dash-select' id='cx-pris' aria-label='Prisleje pr. flaske'><option value=''>Alle priser</option><option value='0-200'>0–200 kr</option><option value='200-500'>200–500 kr</option><option value='500-1000'>500–1.000 kr</option><option value='1000-'>Over 1.000 kr</option></select>
+<span class='cx-f'><label class='cx-lbl' for='cx-stil'>Stil</label>
+<select class='dash-select' id='cx-stil' aria-label='Stil (druesammensætning)'><option value=''>Alle stilarter</option><option value='Blanc de Blancs'>Blanc de Blancs (kun hvide druer)</option><option value='Blanc de Noirs'>Blanc de Noirs (kun blå druer)</option><option value='Rosé'>Rosé</option><option value='Blend og andet'>Blend og andet</option></select></span>
+<span class='cx-f'><label class='cx-lbl' for='cx-butik'>Webshop</label>
+<select class='dash-select' id='cx-butik' aria-label='Webshop'><option value=''>Alle webshops</option><option value='Philipson'>Philipson Wine</option><option value='Kjær &amp; Sommerfeldt'>Kjær &amp; Sommerfeldt</option><option value='Supervin'>Supervin</option><option value='Laudrup'>Laudrup Vin</option><option value='Vinoble'>Vinoble</option><option value='Bichel'>Bichel</option><option value='Holte Vinlager'>Holte Vinlager</option><option value='Vininvestoren (medlem)'>Vininvestoren (medlemspris)</option></select></span>
+<span class='cx-f'><label class='cx-lbl' for='cx-pris'>Prisleje</label>
+<select class='dash-select' id='cx-pris' aria-label='Prisleje pr. flaske'><option value=''>Alle priser</option><option value='0-200'>0–200 kr</option><option value='200-500'>200–500 kr</option><option value='500-1000'>500–1.000 kr</option><option value='1000-'>Over 1.000 kr</option></select></span>
 <span class='cx-note'>Filtrerer matrixen og vinlisterne. Vælger du en webshop, vises matrixen med dens priser. Prisleje zoomer matrixen ind på intervallet, og de stiplede medianlinjer regnes da kun for vinene i intervallet.</span>
 </div>
 <h2 id='matrix-h'>Pris × kvalitet</h2>
